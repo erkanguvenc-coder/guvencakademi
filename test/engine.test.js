@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {spawn} from 'node:child_process';import {Chess} from 'chess.js';import {enginePath} from '../engine-files.mjs';
+test('Stockfish UCI handshake and legal best move', {timeout:25000}, async()=>{
+ const p=spawn(process.execPath,[enginePath],{stdio:['pipe','pipe','pipe']});let output='',stage=0;
+ try{await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Engine test timeout: '+output.slice(-1500))),20000);const finish=fn=>x=>{clearTimeout(timer);fn(x)};const fail=finish(reject),ok=finish(resolve);
+ p.on('error',fail);p.on('exit',code=>fail(Error('Engine exited: '+code)));p.stderr.on('data',s=>{output+=s});p.stdout.on('data',chunk=>{output+=chunk.toString();if(stage===0&&output.includes('uciok')){stage=1;p.stdin.write('isready\n')}if(stage===1&&output.includes('readyok')){stage=2;p.stdin.write('position startpos moves e2e4 c7c5\ngo movetime 150\n')}const m=output.match(/bestmove\s+([a-h][1-8][a-h][1-8][qrbn]?)/);if(stage===2&&m){try{const c=new Chess();c.move('e4');c.move('c5');assert.ok(c.move({from:m[1].slice(0,2),to:m[1].slice(2,4),promotion:m[1][4]}));assert.match(output,/score (cp|mate) -?\d+/);ok()}catch(e){fail(e)}}});p.stdin.write('uci\n')})}finally{p.kill()}
+});
