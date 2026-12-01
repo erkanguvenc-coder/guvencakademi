@@ -1,0 +1,2 @@
+import {neon} from '@neondatabase/serverless';
+export default async function handler(req,res){res.setHeader('Cache-Control','no-store');if(req.method!=='GET')return res.status(405).json({ok:false});try{if(!process.env.ACADEMY_CATALOG_DATABASE_URL)throw Error('Missing configuration');const sql=neon(process.env.ACADEMY_CATALOG_DATABASE_URL);const rows=await sql`SELECT count(*)::int AS eco FROM academy_catalog.eco_codes`;return res.status(200).json({ok:rows[0].eco===500,eco:rows[0].eco})}catch{return res.status(503).json({ok:false})}}

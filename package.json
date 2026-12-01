@@ -1,1 +1,14 @@
-{"name":"guvenc-chess-academy","private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"chess.js":"1.4.0"}}
+{
+  "name": "guvencakademi",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "chess.js": "1.4.0",
+    "@neondatabase/serverless": "1.0.2"
+  }
+}
