@@ -1,14 +1,15 @@
 {
   "name": "guvencakademi",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test"
+    "test": "node --check app.js && node --check engine-analysis.js && node --test"
   },
   "dependencies": {
     "chess.js": "1.4.0",
-    "@neondatabase/serverless": "1.0.2"
+    "@neondatabase/serverless": "1.0.2",
+    "stockfish": "18.0.0"
   }
 }
