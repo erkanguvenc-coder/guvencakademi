@@ -1,8 +1,8 @@
 import {readdir,mkdir,copyFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
-const root='node_modules/stockfish',dir=join(root,'bin'),files=await readdir(dir);
-const js=files.find(f=>/^stockfish-18(?:\.0)?-lite-single(?:-[a-f0-9]+)?\.js$/.test(f));
-if(!js)throw Error('Pinned lite-single engine not found: '+files.join(','));
+const root='node_modules/stockfish';let dir,files,js;
+for(const candidate of [join(root,'bin'),join(root,'src'),root]){try{const list=await readdir(candidate),match=list.find(f=>/^stockfish-18(?:\.0)?-lite-single(?:-[a-f0-9]+)?\.js$/.test(f));if(match){dir=candidate;files=list;js=match;break}}catch(e){if(e.code!=='ENOENT')throw e}}
+if(!js)throw Error('Pinned lite-single engine not found in bin, src or package root');
 const wasm=js.replace(/\.js$/,'.wasm');
 if(!files.includes(wasm))throw Error('Missing '+wasm);
 export const enginePath=join(dir,js);
