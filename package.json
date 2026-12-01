@@ -1,0 +1,1 @@
+{"name":"guvenc-chess-academy","private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"chess.js":"1.4.0"}}
