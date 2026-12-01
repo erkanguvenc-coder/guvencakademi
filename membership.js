@@ -1,0 +1,16 @@
+const $=id=>document.getElementById(id),roles={student:'Öğrenci',parent:'Veli',coach:'Eğitmen',admin:'Yönetici'};
+const date=v=>v?new Date(v).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'medium',timeStyle:'short'}):'—';
+let busy=false;function note(t){$('memberstatus').textContent=t}
+async function req(action,body){const r=await fetch('/api/membership?action='+action,{method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});let data;try{data=await r.json()}catch{data={ok:false}}return {status:r.status,...data}}
+function section(title,rows,format){const div=document.createElement('article');div.className='panel';const h=document.createElement('h3');h.textContent=title;div.append(h);if(!rows?.length){const p=document.createElement('p');p.className='muted';p.textContent='Henüz kayıt yok.';div.append(p);return div}const list=document.createElement('ul');for(const r of rows){const item=document.createElement('li');item.textContent=format(r);list.append(item)}div.append(list);return div}
+function render(data){$('memberpanel').replaceChildren();$('loginform').hidden=!!data?.ok;$('logout').hidden=!data?.ok;
+ if(!data?.ok){$('memberheading').textContent='Üye girişi';return}
+ $('memberheading').textContent='Hoş geldin, '+data.name;const p=data.panel;
+ if(!p||p.pending){note('Hesabınız doğrulandı. Akademi yöneticisinin rol ataması bekleniyor.');return}
+ note(roles[p.role]+' paneli · Salt okunur pilot');const div=$('memberpanel');
+ div.append(section(p.role==='student'?'Sporcu profilim':'Öğrenciler',p.students,x=>x.display_name+' · '+x.level),section('Dersler',p.lessons,x=>x.title+' · '+date(x.starts_at)+' · '+x.status),section('Ödevler',p.assignments,x=>x.title+' · '+date(x.due_at)+' · '+x.status),section('Gruplar',p.groups,x=>x.name+' · '+x.level+' · Kapasite '+x.capacity),section('Ödeme kayıtları',p.payments,x=>(Number(x.amount_minor)/100).toLocaleString('tr-TR',{style:'currency',currency:x.currency})+' · '+x.status+' · '+date(x.created_at)),section('Yayınlanan gelişim raporları',p.reports,x=>date(x.published_at)+' · '+(x.summary||'Rapor özeti yok')));
+}
+async function refresh(){try{const d=await req('session');if(d.status===401){render(null);note('Davetli üyeliğinizle giriş yapabilirsiniz.');return}if(!d.ok){render(null);note('Üyelik hizmeti geçici olarak kullanılamıyor.');return}render(d)}catch{render(null);note('Bağlantı kurulamadı. Tekrar deneyin.')}}
+$('loginform').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('loginbtn').disabled=true;note('Giriş kontrol ediliyor…');try{const d=await req('login',{email:$('memberemail').value,password:$('memberpassword').value});$('memberpassword').value='';if(d.ok)await refresh();else note(d.message||'Giriş yapılamadı.')}catch{note('Bağlantı kurulamadı.')}finally{busy=false;$('loginbtn').disabled=false}};
+$('logout').onclick=async()=>{if(busy)return;busy=true;$('logout').disabled=true;try{const d=await req('logout',{});if(d.ok){render(null);note('Oturum kapatıldı.')}else note(d.message||'Oturum kapatılamadı.')}catch{note('Bağlantı kurulamadı.')}finally{busy=false;$('logout').disabled=false}};
+refresh();
